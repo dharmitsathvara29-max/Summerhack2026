@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Level Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="loading-overlay-global" id="global-loader">
+        <div class="spinner"></div>
+        <div id="loader-text" style="font-size: 14px; color: var(--text-muted);">Loading...</div>
+    </div>
+    
+    <div class="mobile-container">
+        <!-- Top Navigation -->
+        <div class="top-nav" id="top-nav">
+            <button class="back-btn" id="nav-back-btn" style="visibility: hidden;">←</button>
+            <div class="nav-title" id="nav-title">Dashboard</div>
+            <div class="nav-right" id="nav-right-slot">
+                <div class="profile-pic-nav" id="nav-profile-pic" style="width:32px;height:32px;border-radius:50%;background:var(--card-border);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;">👤</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard" class="screen active">
+            <!-- Active Challenge Summary -->
+            <div id="dash-active-challenge" class="challenge-card active-detail-card mb-4" style="display: none; border-color: var(--accent-blue);">
+                <div class="section-title mt-0" style="font-size: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--accent-blue); font-weight: 600;">ACTIVE CHALLENGE</span>
+                    <span id="dash-challenge-status" style="font-size: 12px; background: rgba(59, 130, 246, 0.2); padding: 4px 8px; border-radius: 12px; color: var(--accent-blue);">Active</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Tracked Apps</span>
+                    <span class="detail-val" id="dash-challenge-apps">Instagram</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Daily Limit</span>
+                    <span class="detail-val" id="dash-challenge-limit">1h 30m</span>
+                </div>
+                <div class="detail-row mb-0">
+                    <span class="detail-label">Progress</span>
+                    <span class="detail-val" id="dash-challenge-days">Day 1 / 15</span>
+                </div>
+            </div>
+
+            <!-- Screen Time Permission Banner -->
+            <div id="permission-banner" class="challenge-card mb-4" style="display:none;background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);padding:14px 16px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="font-size:20px;">📱</div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;font-size:13px;color:var(--accent-amber);margin-bottom:2px;">Screen Time Permission Required</div>
+                        <div style="font-size:12px;color:var(--text-muted);">Grant Usage Access to track real screen time data</div>
+                    </div>
+                    <button type="button" id="grant-permission-btn" style="background:var(--accent-amber);color:#000;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;">Grant</button>
+                </div>
+            </div>
+
+            <!-- Today's Focus -->
+            <div class="main-card mb-4">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <h2 style="margin:0;">Today's Focus</h2>
+                    <div id="sync-badge" style="display:none;font-size:11px;color:var(--accent-green);background:rgba(16,185,129,0.1);padding:2px 8px;border-radius:10px;">● Live</div>
+                </div>
+                <div class="progress-circle">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="progress" id="dash-main-progress" cx="50" cy="50" r="40" style="stroke-dashoffset: 251;"></circle>
+                    </svg>
+                    <div class="time-display">
+                        <span class="hours" id="dash-main-hours">--</span>
+                        <span class="mins" id="dash-main-mins">--</span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-around; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div style="text-align: center;">
+                        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Total Screen Time</div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--text-main);" id="dash-total-time">--</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">App Opens</div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--text-main);" id="dash-app-opens">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Usage Breakdown -->
+            <div class="section-title">App Usage Breakdown</div>
+            <div class="app-list pb-4" id="dash-app-list">
+                <!-- Populated by JS from real API data -->
+                <div style="text-align:center;padding:20px 0;color:var(--text-muted);font-size:13px;">Loading usage data...</div>
+            </div>
+
+            <!-- Insights Section -->
+            <div class="section-title">Smart Insights</div>
+            <div class="challenge-card active-detail-card mb-4" style="background-color: var(--card-bg); padding: 16px;">
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 18px;" id="insight-trend-icon">📈</div>
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;" id="insight-trend-text">Analyzing trend...</div>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 18px;">📱</div>
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">Most used app: <strong id="insight-top-app" style="color: var(--text-main);">...</strong></div>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 18px;">🏆</div>
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">Best day: <strong id="insight-best-day" style="color: var(--accent-green);">...</strong></div>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 18px;">🚨</div>
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">Worst day: <strong id="insight-worst-day" style="color: var(--accent-red);">...</strong></div>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <div style="font-size: 18px;">⚠️</div>
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;" id="dash-insight-exceeded">Calculating limit breaches...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Screen -->
+        <div id="analytics" class="screen">
+            <div class="tabs" id="analytics-tabs">
+                <button type="button" class="tab" data-period="daily">Daily</button>
+                <button type="button" class="tab active" data-period="weekly">Weekly</button>
+                <button type="button" class="tab" data-period="monthly">Monthly</button>
+            </div>
+            <div class="chart-container">
+                <div class="chart-bars" id="analytics-chart"></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Daily Avg</span>
+                    <span class="stat-val" id="analytics-avg">0h 0m</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Total Time</span>
+                    <span class="stat-val" id="analytics-total">0h 0m</span>
+                </div>
+            </div>
+            <div class="stat-box mt-4" style="display: flex; justify-content: space-between; align-items: center; padding: 16px;">
+                <span class="stat-label" style="margin-bottom: 0;">Most Used App</span>
+                <span class="stat-val" id="analytics-top-app" style="font-size: 16px;">--</span>
+            </div>
+            <div class="challenge-card active-detail-card mt-4" style="padding: 16px;">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="font-size: 24px;" id="analytics-compare-icon">⚖️</div>
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">This week vs last week</div>
+                        <div style="font-size: 15px; font-weight: 600; color: var(--text-main);" id="analytics-compare-text">Analyzing usage...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-title mt-4">Limit Insights</div>
+            <div class="challenge-card active-detail-card" style="margin-bottom: 20px;">
+                <div class="detail-row">
+                    <span class="detail-label">Daily Limit</span>
+                    <span class="detail-val" id="analytics-limit">2h 0m</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Days Exceeded</span>
+                    <span class="detail-val" id="analytics-exceeded" style="color: var(--accent);">0 Days</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div id="challenge" class="screen">
+            <div class="wallet-grid mb-4">
+                <div class="stat-box wallet-box">
+                    <span class="stat-label">Available</span>
+                    <span class="stat-val" id="wallet-available">₹500</span>
+                </div>
+                <div class="stat-box wallet-box" style="background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+                    <span class="stat-label" style="color: #F59E0B;">Locked</span>
+                    <span class="stat-val" id="wallet-locked" style="color: #F59E0B;">₹0</span>
+                </div>
+                <div class="stat-box wallet-box" style="background-color: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2);">
+                    <span class="stat-label" style="color: var(--accent);">Deducted</span>
+                    <span class="stat-val" id="wallet-deducted" style="color: var(--accent);">-₹0</span>
+                </div>
+            </div>
+
+            <div id="challenge-suggestions" class="challenge-card active-detail-card mb-4" style="background-color: var(--card-bg); padding: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <div style="font-size: 16px;">💡</div>
+                    <div style="font-weight: 600; font-size: 14px; color: var(--accent-amber);">Smart Suggestions</div>
+                </div>
+                <div class="detail-row" style="padding-top: 0; padding-bottom: 12px; border-bottom: 1px dashed var(--card-border);">
+                    <span class="detail-val" id="sugg-1" style="font-size: 13px; color: var(--text-muted);">Analyzing usage...</span>
+                </div>
+                <div class="detail-row" style="padding-top: 12px; padding-bottom: 0; border-bottom: none;">
+                    <span class="detail-val" id="sugg-2" style="font-size: 13px; color: var(--text-muted);">Analyzing usage...</span>
+                </div>
+            </div>
+
+            <div id="challenge-setup" class="challenge-form">
+                <div class="form-group">
+                    <label>Select Apps to Lock</label>
+                    <div class="app-selector">
+                        <label class="app-checkbox"><input type="checkbox" value="Instagram" checked><span class="app-chip"><div class="app-icon-small instagram"></div> Instagram</span></label>
+                        <label class="app-checkbox"><input type="checkbox" value="YouTube"><span class="app-chip"><div class="app-icon-small youtube"></div> YouTube</span></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Daily Time Limit</label>
+                    <div class="time-input-group">
+                        <input type="number" id="limit-hours" min="0" max="23" value="1" placeholder="0"><span>h</span>
+                        <input type="number" id="limit-mins" min="0" max="59" value="30" placeholder="00"><span>m</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Challenge Duration (Days)</label>
+                    <input type="number" id="challenge-days" class="text-input" value="15" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Amount to Lock (₹)</label>
+                    <div class="amount-input-group">
+                        <span>₹</span>
+                        <input type="number" id="challenge-amount" class="text-input amount-input" value="100" min="100" step="10">
+                    </div>
+                    <p class="helper-text">You lose this money if you fail the challenge.</p>
+                </div>
+                <button type="button" id="start-challenge-btn" class="primary-btn full-width">Start Challenge</button>
+            </div>
+
+            <div id="active-challenge" class="active-challenge-container" style="display: none;">
+                <div class="challenge-hero active-hero" id="challenge-status-hero">
+                    <h2 id="challenge-status-title">Challenge Active</h2>
+                    <p id="challenge-status-desc">Stay focused and keep your money.</p>
+                    <div class="locked-amount" id="display-amount">₹100</div>
+                </div>
+                <div class="section-title">Challenge Progress</div>
+                <div class="challenge-card active-detail-card" style="margin-bottom: 20px;">
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-val" id="display-status" style="color: var(--accent-blue);">Active</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Day Progress</span>
+                        <span class="detail-val" id="display-day-progress">Day 1 / 15</span>
+                    </div>
+                    <div class="progress-bar mt-2"><div class="fill" id="display-progress-fill" style="width: 0%"></div></div>
+                </div>
+                <div class="section-title">Challenge Details</div>
+                <div class="challenge-card active-detail-card">
+                    <div class="detail-row">
+                        <span class="detail-label">Locked Apps</span>
+                        <span class="detail-val" id="display-apps">Instagram</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom:none;">
+                        <span class="detail-label">Daily Limit</span>
+                        <span class="detail-val" id="display-limit">1h 30m</span>
+                    </div>
+                </div>
+                <button type="button" id="cancel-challenge-btn" class="secondary-btn full-width mt-4">Cancel Challenge</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboard" class="screen">
+            <!-- My rank banner -->
+            <div id="my-rank-banner" class="challenge-card mb-4" style="display:none;background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.3);padding:14px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div style="font-size:12px;color:var(--accent-blue);font-weight:600;margin-bottom:2px;">YOUR RANK</div>
+                        <div style="font-size:22px;font-weight:700;color:var(--text-main);" id="my-rank-num">#--</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">Your Score</div>
+                        <div style="font-size:18px;font-weight:700;color:var(--accent-green);" id="my-rank-score">0 pts</div>
+                    </div>
+                </div>
+            </div>
+            <div id="leaderboard-content">
+                <div style="text-align:center;padding:40px 0;color:var(--text-muted);">Loading leaderboard...</div>
+            </div>
+        </div>
+
+        <!-- Payment Modal (with QR space) -->
+        <div id="payment-modal" class="modal-overlay" style="display: none;">
+            <div class="modal-content card-base">
+                <div class="section-title" style="text-align: center; margin-bottom: 20px;">Confirm & Pay</div>
+                <div class="challenge-card active-detail-card" style="margin-bottom: 20px;">
+                    <div class="detail-row">
+                        <span class="detail-label">Locked Apps</span>
+                        <span class="detail-val" id="pm-apps">Instagram</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Daily Limit</span>
+                        <span class="detail-val" id="pm-limit">1h 30m</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Duration</span>
+                        <span class="detail-val" id="pm-duration">15 Days</span>
+                    </div>
+                    <div class="detail-row" style="border-top: 1px solid var(--card-border); padding-top: 16px; margin-top: 4px; border-bottom:none;">
+                        <span class="detail-label">Lock Amount</span>
+                        <span class="detail-val" id="pm-amount" style="color: var(--accent-amber); font-weight: 700; font-size: 18px;">₹100</span>
+                    </div>
+                </div>
+
+                <!-- QR Code Space -->
+                <div id="qr-section" style="margin-bottom:20px;">
+                    <div style="font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:12px;">Scan QR to complete payment</div>
+                    <!-- QR IMAGE PLACEHOLDER — replace src with your actual QR image -->
+                    <div id="qr-placeholder" style="width:180px;height:180px;margin:0 auto;border-radius:12px;background:var(--card-border);border:2px dashed rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+                        <div style="font-size:36px;">🔲</div>
+                        <div style="font-size:11px;color:var(--text-muted);text-align:center;padding:0 12px;">QR Code<br>will appear here</div>
+                    </div>
+                    <!-- When you have the QR image, replace the placeholder above with:
+                    <img id="qr-image" src="your-qr-image.png" alt="Payment QR Code"
+                         style="width:180px;height:180px;margin:0 auto;display:block;border-radius:12px;object-fit:contain;">
+                    -->
+                    <div style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-muted);">UPI ID: <strong style="color:var(--text-main);" id="pm-upi-id">levelup@upi</strong></div>
+                </div>
+
+                <button type="button" id="confirm-payment-btn" class="primary-btn full-width">Confirm & Lock ₹100</button>
+                <button type="button" id="cancel-payment-btn" class="secondary-btn full-width mt-4" style="border: none;">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Transaction History Modal -->
+        <div id="transaction-modal" class="modal-overlay" style="display: none;">
+            <div class="modal-content card-base" style="max-height: 70vh; display: flex; flex-direction: column; padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px;">
+                    <h3 style="margin: 0; font-size: 18px;">Transaction History</h3>
+                    <button type="button" id="close-transaction-btn" style="background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">&times;</button>
+                </div>
+                <div id="transaction-list" style="overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px;"></div>
+            </div>
+        </div>
+
+        <!-- Profile Edit Modal -->
+        <div id="profile-modal" class="modal-overlay" style="display:none;">
+            <div class="modal-content card-base" style="max-height:85vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid var(--card-border);padding-bottom:12px;">
+                    <h3 style="margin:0;font-size:18px;">Edit Profile</h3>
+                    <button type="button" id="close-profile-modal" style="background:none;border:none;color:var(--text-muted);font-size:24px;cursor:pointer;">&times;</button>
+                </div>
+
+                <!-- Photo upload -->
+                <div style="text-align:center;margin-bottom:20px;">
+                    <div id="profile-photo-preview" style="width:80px;height:80px;border-radius:50%;background:var(--card-border);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;border:2px solid var(--card-border);cursor:pointer;position:relative;">
+                        <span id="profile-photo-emoji">👤</span>
+                        <img id="profile-photo-img" style="width:100%;height:100%;object-fit:cover;display:none;position:absolute;top:0;left:0;" alt="Profile">
+                    </div>
+                    <input type="file" id="profile-photo-input" accept="image/*" style="display:none;">
+                    <button type="button" id="change-photo-btn" style="background:none;border:1px solid var(--card-border);color:var(--text-muted);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;">Change Photo</button>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">Full Name</label>
+                        <input type="text" id="edit-name" class="text-input" placeholder="Your name" maxlength="50">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">Email</label>
+                        <input type="email" id="edit-email" class="text-input" placeholder="you@email.com">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">Phone</label>
+                        <input type="tel" id="edit-phone" class="text-input" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">City</label>
+                        <input type="text" id="edit-city" class="text-input" placeholder="Mumbai">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">Bio <span style="color:var(--text-muted);font-weight:400;">(optional)</span></label>
+                        <textarea id="edit-bio" class="text-input" placeholder="Tell us about yourself..." maxlength="200" rows="3" style="resize:none;height:auto;"></textarea>
+                    </div>
+                </div>
+
+                <button type="button" id="save-profile-btn" class="primary-btn full-width mt-4">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Terms Screen -->
+        <div id="terms" class="screen">
+            <div class="scroll-container" style="overflow-y: auto; padding-bottom: 40px; height: calc(100vh - 120px);">
+                <div class="section-title mt-0">💰 Commitment & Money Rules</div>
+                <div class="challenge-card active-detail-card mb-4">
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">Users voluntarily lock money when starting a challenge. Minimum amount is ₹100. Locked money cannot be withdrawn during an active challenge.</p>
+                    <ul style="color: var(--text-muted); font-size: 14px; padding-left: 20px; margin-bottom: 0; line-height: 1.6;">
+                        <li>If challenge is completed → full amount is returned</li>
+                        <li>If challenge fails → money remains locked until retry</li>
+                        <li>If user quits early → 50% of amount is deducted</li>
+                        <li>If challenge is not completed within 1 year → money is forfeited</li>
+                    </ul>
+                </div>
+                <div class="section-title">🎯 Purpose of the App</div>
+                <div class="challenge-card active-detail-card mb-4">
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 0; line-height: 1.6;">This app helps users reduce screen time using commitment and accountability. It is not a gambling or betting platform.</p>
+                </div>
+                <div class="section-title">📊 Data Usage & Privacy</div>
+                <div class="challenge-card active-detail-card mb-4">
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px; line-height: 1.6;"><strong>App only tracks:</strong> App usage time via Android UsageStatsManager.<br><br><strong>App does NOT access:</strong> Messages, Personal content, Files.</p>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 0; line-height: 1.6;">User data is kept secure and used only for analytics and challenge tracking.</p>
+                </div>
+                <div class="section-title">🔐 Permissions</div>
+                <div class="challenge-card active-detail-card mb-4">
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 0; line-height: 1.6;">App requires <strong>Usage Access</strong> permission (UsageStatsManager API) to track screen time. Without this permission, features may not work correctly.</p>
+                </div>
+                <div class="section-title">⚠️ User Responsibility</div>
+                <div class="challenge-card active-detail-card mb-4">
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 0; line-height: 1.6; color: var(--accent-red);">If permissions are removed or app is uninstalled during an active challenge, it may be treated as an early exit.</p>
+                </div>
+                <div class="challenge-card active-detail-card mb-4" style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px;">
+                    <label style="display: flex; align-items: center; gap: 12px; margin-bottom: 0; cursor: pointer;">
+                        <input type="checkbox" id="terms-checkbox" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                        <span style="color: var(--text-main); font-weight: 500;">I agree to the Terms & Conditions</span>
+                    </label>
+                </div>
+                <button type="button" id="accept-terms-btn" class="primary-btn full-width" style="opacity: 0.5; pointer-events: none;">Accept & Continue</button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings" class="screen">
+
+            <!-- Real User Profile -->
+            <div class="section-title">User Profile</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--card-border);">
+                    <div id="settings-avatar" style="width:60px;height:60px;border-radius:50%;background:var(--card-border);border:2px solid var(--card-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;cursor:pointer;">👤</div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:18px;font-weight:700;color:var(--text-main);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="settings-user-name">Loading...</div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;" id="settings-user-email">—</div>
+                        <div style="font-size:12px;color:var(--text-muted);" id="settings-user-city">—</div>
+                    </div>
+                    <button type="button" id="edit-profile-btn" style="background:none;border:1px solid var(--card-border);color:var(--text-muted);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;flex-shrink:0;">Edit</button>
+                </div>
+                <!-- Bio -->
+                <div id="settings-bio-row" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--card-border);display:none;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Bio</div>
+                    <div style="font-size:13px;color:var(--text-main);line-height:1.4;" id="settings-user-bio"></div>
+                </div>
+                <!-- Stats -->
+                <div class="detail-row">
+                    <span class="detail-label">Total Completed</span>
+                    <span class="detail-val" id="settings-completed">0 Challenges</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Current Streak</span>
+                    <span class="detail-val" id="settings-streak" style="color: var(--accent-amber); font-weight: 600;">0 Days</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Best Streak</span>
+                    <span class="detail-val" id="settings-best-streak" style="color: var(--accent-green); font-weight: 600;">0 Days</span>
+                </div>
+                <div class="detail-row" style="border-bottom:none;padding-bottom:0;">
+                    <span class="detail-label">Total Score</span>
+                    <span class="detail-val" id="settings-score" style="color:var(--accent-blue);font-weight:600;">0 pts</span>
+                </div>
+            </div>
+
+            <!-- Screen Time Sync (UsageStatsManager) -->
+            <div class="section-title">Screen Time Sync</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <div>
+                        <div style="font-weight:600;font-size:14px;color:var(--text-main);margin-bottom:2px;">UsageStatsManager</div>
+                        <div style="font-size:12px;color:var(--text-muted);" id="sync-status-text">Permission not granted</div>
+                    </div>
+                    <div id="sync-status-dot" style="width:10px;height:10px;border-radius:50%;background:var(--accent-red);flex-shrink:0;"></div>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;" id="last-sync-time">Last sync: Never</div>
+                <button type="button" id="request-permission-btn" class="secondary-btn full-width mb-3">Grant Usage Access Permission</button>
+                <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:12px;">
+                    <div style="font-size:12px;color:var(--accent-amber);font-weight:600;margin-bottom:6px;">How to grant permission:</div>
+                    <ol style="font-size:12px;color:var(--text-muted);padding-left:16px;margin:0;line-height:1.8;">
+                        <li>Settings → Digital Wellbeing</li>
+                        <li>Or Settings → Apps → Special App Access</li>
+                        <li>Select "Usage Access" → Enable for Level Up</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Privacy & Data -->
+            <div class="section-title">Privacy & Data</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">We only collect app usage time via Android UsageStatsManager. No personal content is accessed.</p>
+                <button type="button" id="delete-data-btn" class="secondary-btn full-width" style="color: var(--accent-red); border-color: rgba(244, 63, 94, 0.3);">Delete All My Data</button>
+            </div>
+
+            <!-- Wallet & Money -->
+            <div class="section-title">Wallet & Money</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div class="detail-row">
+                    <span class="detail-label">Available Balance</span>
+                    <span class="detail-val" id="settings-wallet-avail">₹500</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Locked Amount</span>
+                    <span class="detail-val" id="settings-wallet-lock" style="color: var(--accent-amber);">₹0</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Deducted Amount</span>
+                    <span class="detail-val" id="settings-wallet-deduct" style="color: var(--accent-red);">-₹0</span>
+                </div>
+                <button type="button" id="view-transactions-btn" class="secondary-btn full-width mt-3">View Transaction History</button>
+            </div>
+
+            <!-- Challenge Settings -->
+            <div class="section-title">Challenge Settings</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div class="detail-row mb-3">
+                    <span class="detail-label">Current Status</span>
+                    <span class="detail-val" id="settings-challenge-status" style="color: var(--text-muted);">None</span>
+                </div>
+                <button type="button" id="reset-challenge-btn" class="secondary-btn full-width" style="display: none;">Reset Challenge</button>
+            </div>
+
+            <!-- Notifications -->
+            <div class="section-title">Notifications</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div class="detail-row mb-3">
+                    <span class="detail-label">Daily Reminder</span>
+                    <label class="toggle-switch"><input type="checkbox" id="notif-toggle" checked><span class="slider"></span></label>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Limit Warning Alerts</span>
+                    <label class="toggle-switch"><input type="checkbox" id="limit-alert-toggle" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <!-- App Preferences -->
+            <div class="section-title">App Preferences</div>
+            <div class="challenge-card active-detail-card mb-4">
+                <div class="detail-row mb-3">
+                    <span class="detail-label">Light Theme</span>
+                    <label class="toggle-switch"><input type="checkbox" id="theme-toggle"><span class="slider"></span></label>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Language</span>
+                    <span class="detail-val" style="color: var(--text-muted);">English</span>
+                </div>
+            </div>
+
+            <!-- About -->
+            <div class="section-title">About</div>
+            <div class="challenge-card active-detail-card mb-4" style="text-align: center;">
+                <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Level Up</h3>
+                <p style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 12px;">Track your screen time and build discipline through commitment.</p>
+                <span style="color: var(--text-muted); font-size: 12px;">v2.0 · API + MongoDB + UsageStatsManager</span>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button type="button" class="nav-item active" data-target="dashboard">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Home</span>
+            </button>
+            <button type="button" class="nav-item" data-target="analytics">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Stats</span>
+            </button>
+            <button type="button" class="nav-item" data-target="challenge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span>Challenge</span>
+            </button>
+            <button type="button" class="nav-item" data-target="leaderboard">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6c0 2.8-2.2 5-5 5s-5-2.2-5-5V4z"></path><path d="M7 6H4v2c0 2 1.6 3.7 3.6 3.9M17 6h3v2c0 2-1.6 3.7-3.6 3.9"></path></svg>
+                <span>Leader</span>
+            </button>
+            <button type="button" class="nav-item" data-target="settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Floating Chatbot -->
+    <button type="button" id="chatbot-fab" class="chatbot-fab">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    </button>
+
+    <div id="chatbot-modal" class="chatbot-modal" style="display: none;">
+        <div class="chatbot-header">
+            <h3 style="margin: 0; font-size: 16px;">Assistant</h3>
+            <button type="button" id="close-chatbot" class="close-btn" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message bot">How can I help you?</div>
+            <div class="message bot">Ask about your screen time or challenge.</div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Type a message...">
+            <button type="button" id="chatbot-send-btn" style="background: none; border: none; color: var(--primary); cursor: pointer; padding: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <script src="app.js"></script>
+</body>
+</html>
